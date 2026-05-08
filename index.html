@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lo-Fi Life Dashboard</title>
+
+  <!-- FOUC prevention: apply theme before CSS renders (Requirement 5.6) -->
+  <script>
+    (function() {
+      try {
+        var theme = localStorage.getItem('lofi_theme');
+        if (!theme) {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch(e) {}
+    })();
+  </script>
+
+  <!-- DNS prefetch + preconnect for external resources -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+  <link rel="dns-prefetch" href="https://www.google.com" />
+
+  <!-- Google Fonts: Nunito (main) + JetBrains Mono (monospace for timer) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.google.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Skip navigation link for keyboard users -->
+  <a href="#main-content" class="skip-nav">Lewati ke konten utama</a>
+
+  <!-- Warning banner akan diinjeksi oleh StorageManager jika Local Storage tidak tersedia -->
+
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="header-title">☕ Lo-Fi Life</span>
+    </div>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Aktifkan mode terang" aria-pressed="false" title="Toggle tema">
+      <span class="theme-icon theme-icon--dark">🌙</span>
+      <span class="theme-icon theme-icon--light">☀️</span>
+    </button>
+  </header>
+
+  <main class="dashboard-grid" id="main-content">
+    <section class="widget greeting-widget" id="greeting-widget">
+      <div class="greeting-content">
+        <div class="greeting-left">
+          <p id="greeting-text" class="greeting-salutation" aria-live="polite" aria-atomic="true">Selamat Pagi!</p>
+          <div class="greeting-name-area">
+            <span id="greeting-name" class="greeting-name" role="button" tabindex="0" aria-label="Klik untuk mengubah nama">Klik untuk mengatur nama</span>
+            <input
+              id="greeting-name-input"
+              class="greeting-name-input hidden"
+              type="text"
+              placeholder="Masukkan nama Anda..."
+              maxlength="50"
+              aria-label="Nama pengguna"
+            />
+          </div>
+        </div>
+        <div class="greeting-right">
+          <p id="greeting-time" class="greeting-time" aria-live="off" aria-label="Waktu saat ini">00:00</p>
+          <p id="greeting-date" class="greeting-date" aria-live="off">Senin, 1 Januari 2025</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="widget focus-timer" id="focus-timer">
+      <h2 class="widget-title">⏱ Focus Timer</h2>
+      <div class="timer-display-area">
+        <p id="timer-display" class="timer-display" role="timer" aria-live="off" aria-label="Sisa waktu timer">25:00</p>
+        <div id="timer-notification" class="timer-notification hidden" role="alert" aria-live="assertive">
+          🎉 Sesi fokus selesai! Istirahat sejenak.
+        </div>
+      </div>
+      <div class="timer-controls">
+        <button type="button" id="timer-start" class="btn btn-primary" aria-label="Mulai timer">▶ Start</button>
+        <button type="button" id="timer-stop" class="btn btn-secondary" aria-label="Hentikan timer">⏸ Stop</button>
+        <button type="button" id="timer-reset" class="btn btn-ghost" aria-label="Reset timer">↺ Reset</button>
+      </div>
+      <div class="timer-config">
+        <label for="timer-duration-input" class="timer-config-label">Durasi (menit):</label>
+        <input
+          type="number"
+          id="timer-duration-input"
+          class="timer-config-input"
+          value="25"
+          min="1"
+          max="120"
+          aria-label="Durasi Pomodoro dalam menit"
+          aria-describedby="timer-duration-error"
+        />
+        <p id="timer-duration-error" class="timer-error hidden" role="alert" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="widget todo-list" id="todo-list">
+      <div class="todo-header">
+        <h2 class="widget-title">✅ To-Do List</h2>
+        <span class="todo-counter" aria-live="polite" aria-atomic="true">
+          <span id="todo-pending-count" role="status">0</span> belum selesai
+        </span>
+      </div>
+      <div class="todo-input-area">
+        <label for="todo-input" class="sr-only">Teks task baru</label>
+        <input
+          type="text"
+          id="todo-input"
+          class="todo-input"
+          placeholder="Tambah task baru..."
+          maxlength="200"
+          aria-label="Teks task baru"
+          aria-describedby="todo-duplicate-warning"
+        />
+        <button type="button" id="todo-add-btn" class="btn btn-primary" aria-label="Tambah task baru">+ Tambah</button>
+      </div>
+      <p id="todo-duplicate-warning" class="todo-warning hidden" role="alert" aria-live="polite">
+        ⚠️ Task ini sudah ada dalam daftar.
+      </p>
+      <div class="todo-sort-controls" role="group" aria-label="Urutkan tugas">
+        <button type="button" id="todo-sort-alpha" class="btn btn-ghost btn-sm" aria-label="Urutkan A-Z">A-Z</button>
+        <button type="button" id="todo-sort-pending" class="btn btn-ghost btn-sm" aria-label="Urutkan belum selesai dulu">Belum Selesai</button>
+        <button type="button" id="todo-sort-newest" class="btn btn-ghost btn-sm" aria-label="Urutkan terbaru dulu">Terbaru</button>
+      </div>
+      <ul id="todo-list-container" class="todo-list-container" aria-label="Daftar tugas" aria-live="polite" aria-relevant="additions removals"></ul>
+    </section>
+
+    <section class="widget quick-links" id="quick-links">
+      <h2 class="widget-title">🔗 Quick Links</h2>
+      <div class="links-form">
+        <div class="links-form-row">
+          <label for="links-label-input" class="sr-only">Label link</label>
+          <input
+            type="text"
+            id="links-label-input"
+            class="links-input"
+            placeholder="Label (contoh: GitHub)"
+            maxlength="50"
+            aria-label="Label link"
+            aria-describedby="links-label-error"
+          />
+          <label for="links-url-input" class="sr-only">URL link</label>
+          <input
+            type="url"
+            id="links-url-input"
+            class="links-input"
+            placeholder="URL (contoh: github.com)"
+            maxlength="500"
+            aria-label="URL link"
+            aria-describedby="links-url-error"
+          />
+          <button type="button" id="links-add-btn" class="btn btn-primary" aria-label="Tambah link baru">+ Tambah</button>
+        </div>
+        <p id="links-label-error" class="links-error hidden" role="alert" aria-live="polite"></p>
+        <p id="links-url-error" class="links-error hidden" role="alert" aria-live="polite"></p>
+      </div>
+      <ul id="links-container" class="links-container" aria-label="Daftar tautan cepat" aria-live="polite" aria-relevant="additions removals"></ul>
+    </section>
+
+    <section class="widget music-player" id="music-player">
+      <h2 class="widget-title">🎵 Music Player</h2>
+
+      <!-- Hidden YouTube iframe for audio playback -->
+      <iframe
+        id="player-iframe"
+        class="player-iframe"
+        src=""
+        allow="autoplay; encrypted-media"
+        allowfullscreen
+        title="Lo-Fi Music Player"
+        aria-hidden="true"
+      ></iframe>
+
+      <!-- Now playing info -->
+      <div class="player-now-playing">
+        <p class="player-playlist-name" id="player-playlist-title">Lo-Fi Hip Hop</p>
+        <p class="player-track-name" id="player-track-title">Chill Beats Mix 1</p>
+      </div>
+
+      <!-- Playlist selector -->
+      <div class="player-playlist-selector">
+        <label for="player-playlist-select" class="player-label">Playlist:</label>
+        <select id="player-playlist-select" class="player-select" aria-label="Pilih playlist">
+          <option value="0">Lo-Fi Hip Hop</option>
+          <option value="1">Lo-Fi Study</option>
+          <option value="2">Lo-Fi Jazz</option>
+        </select>
+      </div>
+
+      <!-- Playback controls -->
+      <div class="player-controls">
+        <button type="button" id="player-prev-btn" class="btn btn-ghost player-ctrl-btn" aria-label="Track sebelumnya">⏮</button>
+        <button type="button" id="player-play-btn" class="btn btn-primary player-play-btn" aria-label="Play">▶ Play</button>
+        <button type="button" id="player-next-btn" class="btn btn-ghost player-ctrl-btn" aria-label="Track berikutnya">⏭</button>
+      </div>
+
+      <!-- Volume control -->
+      <div class="player-volume-control">
+        <label for="player-volume" class="player-label" aria-label="Volume">🔊</label>
+        <input
+          type="range"
+          id="player-volume"
+          class="player-volume-slider"
+          min="0"
+          max="100"
+          value="70"
+          aria-label="Volume musik"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="70"
+        />
+        <span class="player-volume-value" aria-live="polite" aria-atomic="true">70%</span>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js" defer></script>
+  <noscript>
+    <div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#b45309;color:#fff;text-align:center;padding:12px 16px;font-family:sans-serif;font-size:14px;line-height:1.5;" role="alert">
+      ⚠️ JavaScript diperlukan untuk menjalankan Lo-Fi Life Dashboard. Aktifkan JavaScript di browser Anda dan muat ulang halaman ini.
+    </div>
+  </noscript>
+</body>
+</html>
